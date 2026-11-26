@@ -239,6 +239,7 @@ def AtomicOutputFile(path: [Path, str], **kwargs):
             Path(temp.name).absolute())
 
         yield temp
+        temp.flush()
         name = temp.name
 
     os.makedirs(path.parent, exist_ok=True)
