@@ -22,6 +22,7 @@ import re
 import json
 import copy
 import time
+import shlex
 import logging
 import datetime
 import traceback
@@ -114,7 +115,7 @@ def pytest_addoption(parser):
     parser.addoption("--driver")
     parser.addoption("--driver-path")
     parser.addoption("--driver-timeout", type=float, default=5)
-    parser.addoption("--chrome-options-extra", default=None)
+    parser.addoption("--chrome-options-extra", action="append", default=None)
     parser.addoption("--mode")
     parser.addoption("--profile", action="store_true")
     parser.addoption("--server-retry", action="store_true", default=None)
@@ -521,6 +522,7 @@ def get_chrome_options(request):
         "default_timeout": request.config.option.driver_timeout,
         "chromedriver_path": request.config.option.driver_path,
         "geometry": request.config.option.geometry,
+        "chrome_options_extra": [],
     }
 
     if (
@@ -534,7 +536,10 @@ def get_chrome_options(request):
         options["devtools"] = True
 
     if request.config.option.chrome_options_extra:
-        options["chrome_options_extra"] = request.config.option.chrome_options_extra
+        options["chrome_options_extra"] += request.config.option.chrome_options_extra
+
+    if env_opt_str := os.environ.get("CHROME_OPTIONS_EXTRA", None):
+        options["chrome_options_extra"] += shlex.split(env_opt_str, posix=True)
 
     return options
 
